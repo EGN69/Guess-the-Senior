@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ระบบล็อกอินวิศวะ</title>
+    <style>
+        body {
+            background-color: #800000; /* พื้นหลังสีเลือดหมู */
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Kanit', sans-serif;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        /* สร้างพื้นหลังรูปเกียร์วิศวะจางๆ */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-image: url('https://cdn-icons-png.flaticon.com/512/2092/2092058.png'); 
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: 50%;
+            opacity: 0.1; /* ปรับความจางของรูป (10%) */
+            z-index: -1;
+        }
+
+        .container {
+            text-align: center;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 50px 70px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 25px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        input[type="text"] {
+            padding: 12px 20px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 8px;
+            width: 80%;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        button {
+            background-color: #f1c40f; /* สีเหลืองทอง ตัดกับสีเลือดหมู */
+            color: #800000;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            width: 80%;
+        }
+
+        button:hover {
+            background-color: #f39c12;
+            transform: scale(1.05);
+        }
+
+        /* สำหรับแสดงข้อความแจ้งเตือน */
+        #message {
+            margin-top: 20px;
+            font-size: 1.1rem;
+            min-height: 25px;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>เข้าสู่ระบบ</h1>
+    
+    <div class="form-group">
+        <input type="text" id="studentId" placeholder="รหัสนักศึกษา" required>
+    </div>
+    
+    <button class="btn-submit" onclick="login()"> L⚙️GIN </button>
+    
+    <!-- พื้นที่แสดงข้อความเมื่อกำลังโหลด หรือ เกิดข้อผิดพลาด -->
+    <div id="message"></div>
+</div>
+
+<script>
+    // ⚠️ 1. นำ URL ของ Web App ที่ได้จาก Google Apps Script มาใส่ในเครื่องหมายคำพูดด้านล่าง ⚠️
+    const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzYV0E5reLTuiu0KW9DO5tay_iGnuEJCZ3wZcKvqqL-g22qsYUls79rnTcd9gYwGlg6hw/exec";
+
+    // 🟢 [เพิ่มใหม่] รองรับการกด Enter ที่ช่องกรอกรหัส
+    document.getElementById("studentId").addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            event.preventDefault();
+            login();
+        }
+    });
+
+    function login() {
+        const studentId = document.getElementById("studentId").value.trim();
+        const messageDiv = document.getElementById("message");
+        const loginBtn = document.querySelector(".btn-submit"); // อ้างอิงปุ่ม
+        
+        if (!studentId) {
+            messageDiv.style.color = "#ffcccc";
+            messageDiv.innerText = "กรุณากรอกรหัสนักศึกษาก่อนจ้า !!!";
+            return;
+        }
+
+        // 🟢 [เพิ่มใหม่] ป้องกันการกดซ้ำ และแสดงสถานะโหลด
+        loginBtn.disabled = true; 
+        loginBtn.style.opacity = "0.7";
+        loginBtn.innerText = "L⚙️GIN";
+        messageDiv.style.color = "#f1c40f";
+        messageDiv.innerText = "กำลังตรวจสอบข้อมูล... ⚙️";
+
+        // ส่งรหัสไปเช็คกับ Google Sheet
+        const requestUrl = `${WEB_APP_URL}?action=login&studentId=${encodeURIComponent(studentId)}`;
+
+        fetch(requestUrl)
+        .then(response => response.json())
+        .then(result => {
+            if (result.status === "success") {
+                // ถ้ารหัสถูกต้อง
+                messageDiv.style.color = "#4CAF50"; // สีเขียว
+                messageDiv.innerText = `ยินดีต้อนรับนะจ้ะน้อง${result.user.nickname}`;
+                
+                // 🟢 [เพิ่มใหม่] ฝากรหัสนักศึกษา และชื่อเล่น ไว้ใน sessionStorage
+                sessionStorage.setItem("loggedInStudentId", studentId);
+                sessionStorage.setItem("loggedInNickname", result.user.nickname);
+                
+                // ⚠️ 2. หน่วงเวลา 1.5 วินาที แล้วเด้งไปที่ไฟล์ หน้า1.html ⚠️
+                setTimeout(() => {
+                    window.location.href = "หน้า1.html";
+                }, 2000);
+
+            } else {
+                // ถ้าไม่พบรหัส
+                messageDiv.style.color = "#ff4d4d"; // สีแดง
+                messageDiv.innerText = "ไม่พบรหัสนักศึกษานี้ในระบบ";
+                
+                // 🟢 [เพิ่มใหม่] คืนค่าปุ่มให้กลับมากดได้ใหม่
+                loginBtn.disabled = false;
+                loginBtn.style.opacity = "1";
+                loginBtn.innerText = " L⚙️GIN ";
+            }
+        })
+        .catch(error => {
+            console.error(error);
+            messageDiv.style.color = "#ff4d4d";
+            messageDiv.innerText = "ระบบขัดข้อง ไม่สามารถเชื่อมต่อฐานข้อมูลได้";
+            
+            // 🟢 [เพิ่มใหม่] คืนค่าปุ่มให้กลับมากดได้ใหม่เผื่อขัดข้อง
+            loginBtn.disabled = false;
+            loginBtn.style.opacity = "1";
+            loginBtn.innerText = " L⚙️GIN ";
+        });
+    }
+</script>
+
+</body>
+</html>

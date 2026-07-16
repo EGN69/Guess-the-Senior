@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <title>ตามหาพี่รหัส</title>
+    <style>
+        body {
+            background-color: #800000; /* พื้นหลังสีเลือดหมู */
+            margin: 0;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Kanit', sans-serif;
+            color: rgb(255, 255, 255);
+            position: left;
+            overflow: hidden;
+        }
+        
+        /* สร้างพื้นหลังรูปเกียร์วิศวะจางๆ */
+        body::before {
+            content: "";
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            /* ใช้ URL รูปเกียร์ หรือเปลี่ยนเป็นพาธรูปของคุณได้ */
+            background-image: url('https://cdn-icons-png.flaticon.com/512/2092/2092058.png'); 
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: 50%;
+            opacity: 0.1; /* ปรับความจางของรูป (10%) */
+            z-index: -1;
+        }
+
+        .container {
+            text-align: left;
+            background: rgba(0, 0, 0, 0.4);
+            padding: 50px 70px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 25px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        input[type="text"] {
+            padding: 12px 20px;
+            font-size: 1.2rem;
+            border: none;
+            border-radius: 8px;
+            width: 80%;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        button {
+            background-color: #f1c40f; /* สีเหลืองทอง ตัดกับสีเลือดหมู */
+            color: #800000;
+            border: none;
+            padding: 12px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.3s;
+            
+        }
+
+        button:hover {
+            background-color: #f39c12;
+            transform: scale(1.05);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <center><h1>ไหนดูคำใบ้หน่อยสิ</h1></center>
+        <h3>1 "สุมซีกาเร็ตมวย" - ตูน</h3> 
+        <h3>2 "หนุ่มบ้านไกลใจฮักจริง" - มุก</h3> 
+        <h3>3 "JNOMFBWPP6ABBPKSAJDJMN0FPNST1" - เนย</h3> 
+        <h3>4 "845 กิโลไม่เกินใจ เดินไปก็ถึง" - โชกุน</h3> 
+        <h3>6 "มองหาพี่รหัสคนสวยให้มองลงใต้" - บอย</h3> 
+        <h3>7 "<a href="https://number007foru.github.io/007/" target="_blank">https://number007foru.github.io/007/</a>" - เมอซี่</h3> 
+        <h3>8 "BUMBUM""เจเจ"</h3> 
+        <h3>9 "เคยคุมทั้งดอรทมุน ทั้งลิเวอร์พูล พี่ชาวีจะใส่สูทมาทําไม" - เนม</h3> 
+        <h3>10 "เมีย4บะหมี่เกี๊ยว" - บอม</h3> 
+        <h3>11 "ชอบใส่โม่ง เบอร์เกอร์ต้อง 2ชิ้น บึ้มมม ม ม ม ม ๆ" - ชิก</h3> 
+        <h3>12 "เขาเทสดี อ้ายเทสรถ" - นุช</h3>
+        <h3>13 "ภาษาอังกฤษกด1 ภาษาไทยกด2" - เอ</h3> 
+        <h3>14 "เด็กสุดในคณะ เล่นบาส เล่นบอลเล่ รุ่นเดียวกันชอบเรียกอ้วน ต่างคณะก็เรียกอ้วนเหมือนกัน" - โม</h3> 
+        
+        
+        <!-- ฟอร์มจะส่งข้อมูลไปให้โปรแกรม C++ ทำงาน -->
+        <a href="คำตอบ.html">
+            <center><button type="submit">ถัดไป</button></center>
+        </form>
+    </div>
+</body>
+</html>
