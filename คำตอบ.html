@@ -96,7 +96,6 @@
     <div class="container">
         <h1>พี่รหัสเราคือใครกันน้าา🕵️‍♂️</h1>
         
-        <!-- ฟอร์มกรอกข้อมูล (เพิ่มช่องรหัสนักศึกษาเพื่อให้ไป Match ใน Sheet ได้ถูกต้อง) -->
         <div class="form-group">
             <input type="text" id="studentId" placeholder="รหัสนักศึกษา" required>
         </div>
@@ -104,7 +103,6 @@
             <input type="text" id="answer" placeholder="ไหนตอบสิพี่รหัสน้องคือใคร" required>
         </div>
         
-        <!-- ปุ่มกดเรียกฟังก์ชันส่งข้อมูล -->
         <div style="display: flex; justify-content: center;">
             <button type="button" id="btnSubmit" onclick="submitData('ตอบแล้ว')"> ส่งคำตอบ </button>
             <button type="button" id="btnGiveUp" style="background-color: #e74c3c; color: white;" onclick="submitData('มอบ(ยอมแพ้)')"> มอบ 😭 </button>
@@ -112,7 +110,7 @@
     </div>
 
     <script>
-        // 🔴 นำ URL เว็บแอปที่ได้จากขั้นตอนที่ 1 มาวางแทนที่ตรงนี้ครับ
+        // 🔴 นำ URL เว็บแอปของคุณมาวางแทนที่ตรงนี้ (หลังจากทำการ Deploy บน Apps Script ใหม่แล้ว)
         const scriptURL = 'https://script.google.com/macros/s/AKfycbxlvlHz3Goz-RACm8TzHvcYLu6CcpHxExNBFE4HmqcYTH98Ftw3FFheL_1bJ5jqUibEaA/exec';
 
         function submitData(status) {
@@ -124,7 +122,6 @@
             const studentId = studentIdInput.value.trim();
             let answer = answerInput.value.trim();
 
-            // Validation เบื้องต้น
             if (!studentId) {
                 alert('กรุณากรอกรหัสนักศึกษาก่อนนะคราบบบ!');
                 return;
@@ -134,7 +131,6 @@
                 return;
             }
             
-            // ถ้ากดยอมแพ้ ให้เซ็ตคำตอบเป็น "ยอมแพ้แล้วจ้า" หรือปล่อยว่างตามใจชอบ
             if (status === 'มอบ(ยอมแพ้)') {
                 answer = 'ยอมแพ้แล้ว 😭';
             }
@@ -144,25 +140,27 @@
             btnGiveUp.disabled = true;
             btnSubmit.textContent = 'กำลังส่ง...';
 
-            // เตรียมข้อมูลส่งแบบ URLSearchParams เพื่อความง่ายในการดึงค่าฝั่ง Apps Script
             const params = new URLSearchParams();
             params.append('studentId', studentId);
             params.append('answer', answer);
             params.append('status', status);
 
-            // ส่งข้อมูลไปยัง Google Sheets
+            // ส่งข้อมูลไปยัง Google Sheets (นำ mode: 'no-cors' ออกเพื่อให้ดึงข้อมูลการแจ้งเตือนจากหลังบ้านได้)
             fetch(scriptURL, {
                 method: 'POST',
-                body: params,
-                mode: 'no-cors' // เพื่อป้องกันการติดปัญหา CORS ข้ามโดเมน
+                body: params
             })
-            .then(() => {
-                // เนื่องจากใช้ no-cors ตัว fetch จะมองเป็นความสำเร็จเสมอเมื่อยิงออกไปได้
-                alert('บันทึกข้อมูลเรียบร้อยแล้วจ้า! หวังว่าน้อง ๆ จะทายถูกกันน้าาาา 🎉');
-                
-                // เคลียร์ฟอร์มหลังส่งสำเร็จ
-                studentIdInput.value = '';
-                answerInput.value = '';
+            .then(response => response.json()) // แปลงผลลัพธ์ที่ได้เป็น JSON
+            .then(result => {
+                if (result.status === 'success') {
+                    alert('บันทึกข้อมูลเรียบร้อยแล้วจ้า! หวังว่าน้อง ๆ จะทายถูกกันน้าาาา 🎉');
+                    // เคลียร์ฟอร์มหลังส่งสำเร็จ
+                    studentIdInput.value = '';
+                    answerInput.value = '';
+                } else {
+                    // หากหลังบ้านแจ้งว่าซ้ำ หรือเกิด Error
+                    alert('❌ ' + result.message);
+                }
             })
             .catch(error => {
                 console.error('Error!', error.message);
